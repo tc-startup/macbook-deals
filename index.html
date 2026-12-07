@@ -415,7 +415,11 @@ html,body{margin:0}
 .status.paused .dot{background:var(--warn);animation:none}
 .status.scanning .ss{color:var(--ink2)}
 .sheet .go-row{display:flex;gap:8px}
-.chip.prov{position:sticky;right:0;margin-left:auto;background:var(--ink);color:var(--bg);box-shadow:-14px 0 14px -4px var(--bg)}
+.chipbar{overflow:visible}
+.chipscroll{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;padding:2px 0;
+  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.chipscroll::-webkit-scrollbar{display:none}
+.chip.prov{flex:none;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--ink);color:var(--bg);box-shadow:none}
 .prov-h{display:flex;justify-content:space-between;align-items:baseline}
 .prov-h h3{font-size:20px;margin:0}
 .prov-h button{color:var(--brand);font-weight:700;font-size:14px}
@@ -500,7 +504,7 @@ html,body{margin:0}
         <div class="clock"><span class="lbl" id="clkL">สแกนรอบหน้าใน</span><span class="tm"><span id="mm">--</span><i>:</i><span class="ss" id="ss">--</span></span></div></div>
     </div>
   </header>
-  <nav class="chipbar" id="chips" aria-label="กรองดีล"></nav>
+  <nav class="chipbar" id="chipbar" aria-label="กรองดีล"><div class="chipscroll" id="chips"></div><button class="chip prov" id="provBtn" data-prov aria-haspopup="dialog">📍</button></nav>
   <main id="view"><div class="empty">กำลังโหลดดีล…</div></main>
 </div>
 <nav class="tabs glass" role="tablist"><span class="ind" id="ind"></span>
@@ -521,7 +525,7 @@ html,body{margin:0}
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-label="รายละเอียดดีล"></section>
 <div class="cta" id="cta"><a href="#" id="ctaA" target="_blank" rel="noopener">เปิดประกาศใน Facebook ↗</a></div>
-<script src="app.js?v=cc525b0b"></script>
+<script src="app.js?v=1a9e6d44"></script>
 <script src="mascot.js?v=2b7e9998"></script>
 </body>
 </html>

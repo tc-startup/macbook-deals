@@ -70,8 +70,8 @@ function viewToday(xs) {
 
 function chips() {
   const pl = [...provs], label = pl.length === 1 ? pl[0] : `${pl.find(p => p !== NOLOC) || pl[0]}${pl.length > 1 ? ` +${pl.length - 1}` : ""}`;
-  $("chips").innerHTML = FL.map(([v, t]) => `<button class="chip glass" data-f="${v}" aria-pressed="${st.tab === "deals" && st.f === v}">${t}<small>${base().filter(d => match(d, v)).length}</small></button>`).join("") +
-    `<button class="chip prov" data-prov aria-haspopup="dialog">📍 ${esc(label)} ▾</button>`;
+  $("chips").innerHTML = FL.map(([v, t]) => `<button class="chip glass" data-f="${v}" aria-pressed="${st.tab === "deals" && st.f === v}">${t}<small>${base().filter(d => match(d, v)).length}</small></button>`).join("");
+  $("provBtn").textContent = `📍 ${pl.length > 1 ? `${pl.length} จังหวัด` : label} ▾`;
 }
 function view() {
   const xs = items();
@@ -129,7 +129,7 @@ document.addEventListener("change", e => { if (e.target.matches("[data-p]")) app
   s.addEventListener("touchstart", e => { if (s.scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
   s.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) { s.style.transition = "none"; s.style.transform = `translateY(${dy}px)`; } }, { passive: true });
   s.addEventListener("touchend", e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; s.style.transition = ""; s.style.transform = ""; y0 = null; if (dy > 110) close(); }); })();
-const cb = $("chips");
+const cb = $("chipbar");
 addEventListener("scroll", () => cb.classList.toggle("stuck", cb.getBoundingClientRect().top <= 2), { passive: true });
 addEventListener("resize", pills);
 
