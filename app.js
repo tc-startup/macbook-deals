@@ -54,7 +54,7 @@ function spark(v, w = 300, h = 64) {
 
 function viewToday(xs) {
   const b = xs.filter(clean).sort((a, c) => a.price - c.price)[0] || xs[0];
-  const shelf = (title, arr, f) => arr.length ? `<div class="shelf-h"><h3>${title}</h3>${st.tab === "deals" ? `<span data-f="${f}" style="cursor:pointer">ดูทั้งหมด</span>` : ""}</div><div class="shelf">${arr.map((d, i) => `<article class="sc glass pressable enter shine ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}<div class="cap">${price(d)}<div class="t">${esc(d.title)}</div></div></article>`).join("")}</div>` : "";
+  const shelf = (title, arr, f) => arr.length ? `<div class="shelf-h"><h3>${title}</h3>${st.tab === "deals" ? `<span data-f="${f}" style="cursor:pointer">ดูทั้งหมด</span>` : ""}</div><div class="shelf">${arr.map((d, i) => `<article class="sc glass pressable enter shine ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}<div class="cap">${price(d)}<div class="t">${esc(d.title)}</div></div></article>`).join("")}</div>` : "";
   const hero = b ? `<article class="story-card pressable enter shine" data-open="${esc(b.id)}">${media(b)}<div class="ttl"><small>${st.tab === "saved" ? "ที่ชอบ" : "ดีลแห่งวัน"}</small><h3>${b.chip} ที่ถูกที่สุด<br>${st.tab === "saved" ? "ในที่ชอบ" : "ในเชียงใหม่ตอนนี้"}</h3></div>
     <div class="bot glass"><div>${price(b)}<div style="font-size:12px;color:var(--ink2)">${BUDGET[b.chip] >= b.price ? `ต่ำกว่างบ ${baht(BUDGET[b.chip] - b.price)} บาท` : "เกินงบนิดหน่อย"} · ${esc(b.loc)}</div></div><span class="go">ดู</span></div></article>` : "";
   const many = st.f === "all" && st.tab === "deals";
@@ -77,7 +77,7 @@ function save() { $("scnt").textContent = saved.size || ""; try { localStorage.s
 function open(id) {
   const d = D.find(x => x.id === id); if (!d) return;
   const s = $("sheet");
-  s.innerHTML = `<div class="grab"></div>${media(d)}<div class="body"><div>${price(d)}<div class="t">${esc(d.title)}</div>${warn(d)}</div>
+  s.innerHTML = `<div class="grab"></div><div style="position:relative;margin:0 12px">${media(d).replace('class="media"', 'class="media" style="margin:0"')}${heart(d)}</div><div class="body"><div>${price(d)}<div class="t">${esc(d.title)}</div>${warn(d)}</div>
     <div class="facts"><div>รุ่น<b>${d.chip}</b></div><div>พื้นที่<b>${esc(d.loc)}</b></div><div>เจอครั้งแรก<b>${ago(d.first)}ที่แล้ว</b></div><div>เห็นล่าสุด<b>${ago(d.seen)}ที่แล้ว</b></div></div>
     ${d.hist.length > 1 ? `<div class="hist"><h3>ประวัติราคา</h3>${spark(d.hist)}<div class="pts">${d.hist.map(x => `<span>${baht(x)}</span>`).join("")}</div></div>` : ""}</div>`;
   $("ctaA").href = d.url;
