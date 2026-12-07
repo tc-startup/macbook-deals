@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacBook มือสอง</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f3ef;--card:#fff;--ink:#1c1b19;--muted:#6f6b63;--line:#e3e0d8;
+  --accent:#1f6f50;--accent-ink:#fff;--warn-bg:#fff3d6;--warn-ink:#7a5300;
+  --bad-bg:#fde3e1;--bad-ink:#9b2218;--drop-bg:#dff3e8;--drop-ink:#16603f;--sold-bg:#ecebe7;--sold-ink:#5c5850;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#131312;--card:#1d1c1a;--ink:#efede8;--muted:#a09b91;--line:#2e2c29;
+  --accent:#4cc495;--accent-ink:#0d1f17;--warn-bg:#3a2e10;--warn-ink:#f2c869;
+  --bad-bg:#3d1714;--bad-ink:#ff9d92;--drop-bg:#123124;--drop-ink:#7ee0b1;--sold-bg:#2a2926;--sold-ink:#b5b0a6;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,sans-serif;line-height:1.45}
+header{padding:20px 16px 8px;max-width:1100px;margin:auto}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:14px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 16px;border-bottom:1px solid var(--line)}
+.bar-in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;color:var(--ink);padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+label.tog{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.sold{opacity:.6}
+.ph{aspect-ratio:4/3;background:var(--line);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.chip{position:absolute;top:10px;left:10px;background:var(--ink);color:var(--bg);font-weight:600;font-size:13px;padding:2px 10px;border-radius:999px}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.price{font-size:22px;font-weight:700}
+.price s{font-size:14px;font-weight:400;color:var(--muted);margin-left:6px}
+.title{font-size:15px;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--muted)}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flag{font-size:12px;padding:3px 8px;border-radius:6px;font-weight:500}
+.f-suspicious_low{background:var(--bad-bg);color:var(--bad-ink)}
+.f-installment{background:var(--warn-bg);color:var(--warn-ink)}
+.f-maybe_sold{background:var(--sold-bg);color:var(--sold-ink)}
+.f-price_drop{background:var(--drop-bg);color:var(--drop-ink)}
+details{font-size:13px;color:var(--muted)}
+details ul{margin:6px 0 0;padding-left:18px}
+.go{margin-top:auto;display:block;text-align:center;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;padding:10px;border-radius:10px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍏 MacBook มือสอง</h1>
+  <div class="sub">M1 ≤ 13,000 · M2 ≤ 19,000 · <span id="upd">กำลังโหลด…</span></div>
+</header>
+<div class="bar"><div class="bar-in">
+  <div class="seg" id="chip"><button data-v="all" class="on">ทั้งหมด</button><button data-v="M1">M1</button><button data-v="M2">M2</button></div>
+  <div class="seg" id="sort"><button data-v="new" class="on">ใหม่สุด</button><button data-v="cheap">ถูกสุด</button></div>
+  <label class="tog"><input type="checkbox" id="hide"> ซ่อนที่อาจขายแล้ว</label>
+</div></div>
+<main id="list"></main>
+<script>
+const FLAG = {suspicious_low:"⚠️ ถูกผิดปกติ — ระวังมิจฉาชีพ", installment:"⚠️ ร้านผ่อน — ราคาอาจไม่ใช่ราคาเต็ม",
+  maybe_sold:"⚠️ อาจขายแล้ว", price_drop:"🔻 ลดราคา"};
+const st = {chip:"all", sort:"new", hide:false};
+try { Object.assign(st, JSON.parse(localStorage.getItem("mbh") || "{}")); } catch (e) {}
+let items = [];
+const baht = n => n.toLocaleString("th-TH");
+const when = iso => { const d = new Date(iso); return d.toLocaleString("th-TH", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function render() {
+  let xs = items.filter(i => (st.chip === "all" || i.chip === st.chip) && !(st.hide && i.flags.includes("maybe_sold")));
+  if (st.sort === "cheap") xs = [...xs].sort((a, b) => a.price - b.price);
+  const el = document.getElementById("list");
+  if (!xs.length) { el.innerHTML = '<div class="empty">ยังไม่มีประกาศที่ตรงเงื่อนไข</div>'; return; }
+  el.innerHTML = xs.map(i => {
+    const first = i.price_history[0].price;
+    const hist = i.price_history.length > 1
+      ? `<details><summary>ประวัติราคา (${i.price_history.length})</summary><ul>${i.price_history.map(p => `<li>${when(p.t)} — ${baht(p.price)} บาท</li>`).join("")}</ul></details>` : "";
+    return `<article class="card ${i.flags.includes("maybe_sold") ? "sold" : ""}">
+      <div class="ph">${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy">` : ""}<span class="chip">${i.chip}</span></div>
+      <div class="body">
+        <div class="price">${baht(i.price)} ฿${first > i.price ? `<s>${baht(first)}</s>` : ""}</div>
+        <div class="title">${esc(i.title)}</div>
+        <div class="meta">${esc(i.location || "")}${i.location ? " · " : ""}เจอครั้งแรก ${when(i.first_seen)} · เห็นล่าสุด ${when(i.last_seen)}</div>
+        ${i.flags.length ? `<div class="flags">${i.flags.map(f => `<span class="flag f-${f}">${FLAG[f] || f}</span>`).join("")}</div>` : ""}
+        ${hist}
+        <a class="go" href="${esc(i.url)}" target="_blank" rel="noopener">เปิดประกาศ</a>
+      </div></article>`;
+  }).join("");
+}
+function sync() {
+  for (const g of ["chip", "sort"]) document.querySelectorAll(`#${g} button`).forEach(b => b.classList.toggle("on", b.dataset.v === st[g]));
+  document.getElementById("hide").checked = st.hide;
+  try { localStorage.setItem("mbh", JSON.stringify(st)); } catch (e) {}
+  render();
+}
+for (const g of ["chip", "sort"]) document.getElementById(g).addEventListener("click", e => { if (e.target.dataset.v) { st[g] = e.target.dataset.v; sync(); } });
+document.getElementById("hide").addEventListener("change", e => { st.hide = e.target.checked; sync(); });
+fetch("data.json?t=" + Date.now()).then(r => r.json()).then(d => {
+  items = d.items || [];
+  document.getElementById("upd").textContent = "อัปเดต " + when(d.updated) + " · " + items.length + " ประกาศ";
+  sync();
+}).catch(() => { document.getElementById("upd").textContent = "โหลดข้อมูลไม่ได้"; });
+</script>
+</body>
+</html>
