@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตัวอย่างดีไซน์ 3 แบบ</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;line-height:1.45;transition:background .3s}
+img{display:block}
+.picker{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:10px 16px;background:#111;justify-content:center;flex-wrap:wrap}
+.picker button{font:600 14px "IBM Plex Sans Thai";border:1px solid #444;background:#222;color:#ddd;padding:7px 14px;border-radius:999px;cursor:pointer}
+.picker button.on{background:#fff;color:#111;border-color:#fff}
+.wrap{max-width:1120px;margin:auto;padding:0 16px 48px}
+.ph{background:#8884;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+a{color:inherit}
+
+/* ============ A · เรดาร์ล่าดีล ============ */
+[data-s=A]{--bg:oklch(0.17 0.012 250);--sf:oklch(0.22 0.014 250);--ln:oklch(0.3 0.014 250);--ink:oklch(0.95 0.005 250);--mu:oklch(0.72 0.012 250);--sig:oklch(0.86 0.19 128);--hot:oklch(0.72 0.17 35);--amb:oklch(0.82 0.14 80);background:var(--bg);color:var(--ink)}
+[data-s=A] .hud{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin:18px 0 14px}
+[data-s=A] .hud>div{background:var(--sf);padding:12px 14px}
+[data-s=A] .hud .k{font-size:12px;color:var(--mu)}
+[data-s=A] .hud .v{font:600 22px "IBM Plex Mono";letter-spacing:-.02em}
+[data-s=A] .hud .v small{font:500 12px "IBM Plex Sans Thai";color:var(--mu);margin-left:6px}
+[data-s=A] .hud .status{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mu)}
+[data-s=A] .dot{width:8px;height:8px;border-radius:50%;background:var(--sig);display:inline-block;margin-right:6px;box-shadow:0 0 0 0 var(--sig);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 oklch(0.86 0.19 128/.6)}70%{box-shadow:0 0 0 8px oklch(0.86 0.19 128/0)}100%{box-shadow:0 0 0 0 oklch(0.86 0.19 128/0)}}
+[data-s=A] h1{font-size:18px;margin:18px 0 0;display:flex;justify-content:space-between;align-items:baseline}
+[data-s=A] h1 span{font:500 12px "IBM Plex Mono";color:var(--mu)}
+[data-s=A] .ctl{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+[data-s=A] .ctl button{font:500 13px "IBM Plex Sans Thai";background:none;border:1px solid var(--ln);color:var(--mu);padding:6px 12px;border-radius:8px}
+[data-s=A] .ctl button.on{border-color:var(--sig);color:var(--sig)}
+[data-s=A] .list{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr))}
+[data-s=A] .it{display:grid;grid-template-columns:96px 1fr;gap:12px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;text-decoration:none}
+[data-s=A] .it.new{border-color:oklch(0.86 0.19 128/.5)}
+[data-s=A] .it.sold{opacity:.45}
+[data-s=A] .it .ph{width:96px;height:96px;border-radius:8px}
+[data-s=A] .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+[data-s=A] .pr{font:600 20px "IBM Plex Mono";letter-spacing:-.02em}
+[data-s=A] .pr s{font-size:12px;color:var(--mu);margin-left:6px}
+[data-s=A] .chip{font:600 11px "IBM Plex Mono";color:var(--bg);background:var(--ink);padding:1px 7px;border-radius:4px}
+[data-s=A] .ti{font-size:14px;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[data-s=A] .me{font-size:12px;color:var(--mu)}
+[data-s=A] .fl{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+[data-s=A] .f{font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid}
+[data-s=A] .f.new{color:var(--sig)}[data-s=A] .f.warn{color:var(--amb)}[data-s=A] .f.bad{color:var(--hot)}[data-s=A] .f.drop{color:var(--sig)}[data-s=A] .f.sold{color:var(--mu)}
+
+/* ============ B · สะอาดแบบ Apple ============ */
+[data-s=B]{--bg:oklch(0.985 0 0);--sf:#fff;--ln:oklch(0.92 0 0);--ink:oklch(0.2 0 0);--mu:oklch(0.5 0 0);--ac:oklch(0.55 0.19 255);--red:oklch(0.55 0.2 27);--org:oklch(0.6 0.15 60);--grn:oklch(0.55 0.14 150);background:var(--bg);color:var(--ink)}
+[data-s=B] .top{padding:34px 0 10px}
+[data-s=B] h1{font:700 clamp(28px,6vw,40px)/1.1 "IBM Plex Sans Thai";letter-spacing:-.02em;margin:0;text-wrap:balance}
+[data-s=B] .sub{color:var(--mu);margin-top:6px}
+[data-s=B] .hud{display:flex;gap:28px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--ln);margin-bottom:18px}
+[data-s=B] .hud .k{font-size:13px;color:var(--mu)}
+[data-s=B] .hud .v{font-size:24px;font-weight:600;letter-spacing:-.01em}
+[data-s=B] .hud .status{font-size:13px;color:var(--mu);align-self:flex-end;margin-left:auto}
+[data-s=B] .hud .status b{color:var(--grn);font-weight:600}
+[data-s=B] .ctl{display:inline-flex;background:oklch(0.94 0 0);border-radius:10px;padding:3px;margin-bottom:18px}
+[data-s=B] .ctl button{border:0;background:none;font:500 14px "IBM Plex Sans Thai";padding:6px 16px;border-radius:8px;color:var(--ink)}
+[data-s=B] .ctl button.on{background:#fff;box-shadow:0 1px 3px #0002}
+[data-s=B] .list{display:grid;gap:28px 20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+[data-s=B] .it{text-decoration:none;display:block}
+[data-s=B] .it.sold{opacity:.4}
+[data-s=B] .it .ph{aspect-ratio:4/3;border-radius:18px;background:oklch(0.95 0 0)}
+[data-s=B] .row{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+[data-s=B] .pr{font-size:22px;font-weight:600}
+[data-s=B] .pr s{font-size:14px;color:var(--mu);font-weight:400;margin-left:6px}
+[data-s=B] .chip{font-size:13px;color:var(--mu);font-weight:500}
+[data-s=B] .ti{font-size:15px;margin-top:2px}
+[data-s=B] .me{font-size:13px;color:var(--mu);margin-top:2px}
+[data-s=B] .fl{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:13px;font-weight:500}
+[data-s=B] .f.new{color:var(--ac)}[data-s=B] .f.warn{color:var(--org)}[data-s=B] .f.bad{color:var(--red)}[data-s=B] .f.drop{color:var(--grn)}[data-s=B] .f.sold{color:var(--mu)}
+
+/* ============ C · แอปช้อปปิ้ง ============ */
+[data-s=C]{--bg:oklch(0.96 0.008 40);--sf:#fff;--ln:oklch(0.9 0.01 40);--ink:oklch(0.22 0.02 40);--mu:oklch(0.48 0.02 40);--br:oklch(0.63 0.21 33);--yel:oklch(0.88 0.16 95);background:var(--bg);color:var(--ink)}
+[data-s=C] .band{background:var(--br);color:#fff;margin:0 -16px;padding:18px 16px 56px}
+[data-s=C] h1{font:800 24px "Prompt";margin:0}
+[data-s=C] .sub{opacity:.85;font-size:14px}
+[data-s=C] .hud{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-44px 0 14px}
+[data-s=C] .hud>div{background:var(--sf);border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px oklch(0.4 0.05 40/.12)}
+[data-s=C] .hud .k{font-size:12px;color:var(--mu)}
+[data-s=C] .hud .v{font:700 22px "Prompt";color:var(--br)}
+[data-s=C] .hud .status{grid-column:1/-1;font-size:13px;color:var(--mu);display:flex;gap:12px;flex-wrap:wrap}
+[data-s=C] .ctl{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+[data-s=C] .ctl button{font:600 14px "Prompt";border:0;background:var(--sf);color:var(--ink);padding:8px 16px;border-radius:999px;white-space:nowrap}
+[data-s=C] .ctl button.on{background:var(--ink);color:#fff}
+[data-s=C] .list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(46%,220px),1fr))}
+[data-s=C] .it{background:var(--sf);border-radius:14px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column}
+[data-s=C] .it.sold{opacity:.45}
+[data-s=C] .it .ph{aspect-ratio:1;position:relative}
+[data-s=C] .it .body{padding:8px 10px 12px}
+[data-s=C] .row{display:flex;justify-content:space-between;align-items:center}
+[data-s=C] .pr{font:700 19px "Prompt";color:var(--br)}
+[data-s=C] .pr s{font:500 12px "IBM Plex Sans Thai";color:var(--mu);margin-left:4px}
+[data-s=C] .chip{font:700 11px "Prompt";background:var(--yel);color:var(--ink);padding:2px 8px;border-radius:999px}
+[data-s=C] .ti{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[data-s=C] .me{font-size:12px;color:var(--mu)}
+[data-s=C] .fl{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+[data-s=C] .f{font:600 11px "Prompt";padding:2px 7px;border-radius:6px;color:#fff}
+[data-s=C] .f.new{background:var(--br)}[data-s=C] .f.warn{background:oklch(0.7 0.15 70)}[data-s=C] .f.bad{background:oklch(0.45 0.15 25)}[data-s=C] .f.drop{background:oklch(0.6 0.15 150)}[data-s=C] .f.sold{background:oklch(0.6 0 0)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-s="A">
+<nav class="picker">
+  <button data-v="A" class="on">A · เรดาร์ล่าดีล</button>
+  <button data-v="B">B · สะอาดแบบ Apple</button>
+  <button data-v="C">C · แอปช้อปปิ้ง</button>
+</nav>
+<div class="wrap" id="app"></div>
+<script>
+const IMG = "img/facebook-1516749290375829.jpg";
+const D = [
+ {chip:"M1",price:11500,was:12500,title:"MacBook Air M1 8/256 แบต 89% ครบกล่อง",loc:"นิมมาน",age:"18 นาที",f:[["new","ใหม่"],["drop","🔻 ลดราคา"]],img:IMG},
+ {chip:"M2",price:17900,title:"MacBook Air M2 13\" Midnight 8/256 ประกันศูนย์เหลือ",loc:"หางดง",age:"2 ชม.",f:[["new","ใหม่"]]},
+ {chip:"M1",price:12500,title:"MacBook Air M1 (2020)",loc:"เชียงใหม่",age:"5 ชม.",f:[],img:IMG},
+ {chip:"M1",price:11990,title:"Apple MacBook Pro 13.3\" 2020",loc:"สันกำแพง",age:"7 ชม.",f:[["warn","❓ อาจเป็น M1"]]},
+ {chip:"M1",price:13900,title:"MacBook Air M1 8/256 มือสอง",loc:"เชียงใหม่",age:"1 วัน",f:[["warn","💬 เกินงบนิดหน่อย"]]},
+ {chip:"M1",price:6900,title:"MacBook Air M1 ด่วน ราคาถูก",loc:"เชียงใหม่",age:"1 วัน",f:[["bad","⚠️ ถูกผิดปกติ"]]},
+ {chip:"M2",price:18500,title:"MacBook Pro M2 13 นิ้ว 8/512",loc:"แม่ริม",age:"3 วัน",f:[["sold","อาจขายแล้ว"]],sold:true},
+];
+const baht = n => n.toLocaleString("th-TH");
+const card = (d, s) => {
+  const ph = `<div class="ph">${d.img ? `<img src="${d.img}" alt="">` : ""}</div>`;
+  const fl = d.f.length ? `<div class="fl">${d.f.map(([c,t]) => `<span class="f ${c}">${t}</span>`).join("")}</div>` : "";
+  const pr = `<span class="pr">${baht(d.price)}${s==="A"?"":" ฿"}${d.was?`<s>${baht(d.was)}</s>`:""}</span>`;
+  const cls = `it${d.sold?" sold":""}${d.f.some(x=>x[0]==="new")?" new":""}`;
+  if (s === "C") return `<a class="${cls}" href="#">${ph}<div class="body"><div class="row">${pr}<span class="chip">${d.chip}</span></div><div class="ti">${d.title}</div><div class="me">${d.loc} · ${d.age}</div>${fl}</div></a>`;
+  return `<a class="${cls}" href="#">${ph}<div><div class="row">${pr}<span class="chip">${d.chip}</span></div><div class="ti">${d.title}</div><div class="me">${d.loc} · ${d.age}ที่แล้ว</div>${fl}</div></a>`;
+};
+const ctl = `<div class="ctl"><button class="on">ทั้งหมด</button><button>M1</button><button>M2</button><button>ถูกสุด</button></div>`;
+const status = `<span><span class="dot"></span>ตัวหาทำงานปกติ</span><span>รอบล่าสุด 22:41</span><span>รอบหน้า ~23:41</span><span>Facebook ✓</span>`;
+const V = {
+ A: () => `<h1>MacBook Radar <span>เชียงใหม่ · 7 ดีล</span></h1>
+   <div class="hud"><div><div class="k">M1 ถูกสุดตอนนี้</div><div class="v">11,500<small>งบ 13,000</small></div></div>
+   <div><div class="k">M2 ถูกสุดตอนนี้</div><div class="v">17,900<small>งบ 19,000</small></div></div>
+   <div class="status">${status}</div></div>${ctl}<div class="list">${D.map(d=>card(d,"A")).join("")}</div>`,
+ B: () => `<div class="top"><h1>MacBook มือสอง</h1><div class="sub">เชียงใหม่ · M1 ไม่เกิน 13,000 · M2 ไม่เกิน 19,000</div></div>
+   <div class="hud"><div><div class="k">M1 ถูกสุดตอนนี้</div><div class="v">11,500 ฿</div></div>
+   <div><div class="k">M2 ถูกสุดตอนนี้</div><div class="v">17,900 ฿</div></div>
+   <div class="status"><b>●</b> ตัวหาทำงานปกติ · อัปเดต 22:41 · รอบหน้า ~23:41</div></div>${ctl}<div class="list">${D.map(d=>card(d,"B")).join("")}</div>`,
+ C: () => `<div class="band"><h1>🍏 ดีล MacBook</h1><div class="sub">เชียงใหม่ · อัปเดตทุกชั่วโมง</div></div>
+   <div class="hud"><div><div class="k">M1 ถูกสุด</div><div class="v">฿11,500</div></div>
+   <div><div class="k">M2 ถูกสุด</div><div class="v">฿17,900</div></div>
+   <div class="status">🟢 ตัวหาทำงานปกติ · ล่าสุด 22:41 · รอบหน้า ~23:41</div></div>${ctl}<div class="list">${D.map(d=>card(d,"C")).join("")}</div>`,
+};
+function show(s){document.body.dataset.s=s;document.getElementById("app").innerHTML=V[s]();
+  document.querySelectorAll(".picker button").forEach(b=>b.classList.toggle("on",b.dataset.v===s));}
+document.querySelector(".picker").addEventListener("click",e=>{if(e.target.dataset.v)show(e.target.dataset.v)});
+show("A");
+</script>
+</body>
+</html>
