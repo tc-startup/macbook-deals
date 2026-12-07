@@ -60,7 +60,7 @@ function spark(v, w = 300, h = 64) {
 function viewToday(xs) {
   const b = xs.filter(clean).sort((a, c) => a.price - c.price)[0] || xs[0];
   const shelf = (title, arr, f) => arr.length ? `<div class="shelf-h"><h3>${title}</h3>${st.tab === "deals" ? `<span data-f="${f}" style="cursor:pointer">ดูทั้งหมด</span>` : ""}</div><div class="shelf">${arr.map((d, i) => `<article class="sc glass pressable enter shine ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}<div class="cap">${price(d)}<div class="t">${esc(d.title)}</div></div></article>`).join("")}</div>` : "";
-  const hero = b ? `<article class="story-card pressable enter shine" data-open="${esc(b.id)}">${media(b)}<div class="ttl"><small>${st.tab === "saved" ? "ที่ชอบ" : "ดีลแห่งวัน"}</small><h3>${b.chip} ที่ถูกที่สุด<br>${st.tab === "saved" ? "ในที่ชอบ" : "ในเชียงใหม่ตอนนี้"}</h3></div>
+  const hero = b ? `<article class="story-card pressable enter shine" data-open="${esc(b.id)}">${media(b)}<div class="ttl"><small>${st.tab === "saved" ? "ที่ชอบ" : "ดีลแห่งวัน"}</small><h3>${b.chip} ที่ถูกที่สุด<br>${st.tab === "saved" ? "ในที่ชอบ" : (() => { const pl = [...provs].filter(x => x !== NOLOC); return pl.length === 1 ? `ใน${pl[0]}ตอนนี้` : "ตอนนี้"; })()}</h3></div>
     <div class="bot glass"><div>${price(b)}<div style="font-size:12px;color:var(--ink2)">${BUDGET[b.chip] >= b.price ? `ต่ำกว่างบ ${baht(BUDGET[b.chip] - b.price)} บาท` : "เกินงบนิดหน่อย"} · ${esc(b.loc || NOLOC)}</div></div><span class="go">ดู</span></div></article>` : "";
   const many = st.f === "all" && st.tab === "deals";
   return `<div class="today-date">${new Date().toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" })}</div>${hero}
