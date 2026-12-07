@@ -1,4 +1,4 @@
-// ดีล MacBook — หน้าเว็บอ่าน data.json ที่ตัวหาเขียนทุกชั่วโมง
+// OwlFinder — หน้าเว็บอ่าน data.json ที่ตัวหาเขียนทุกชั่วโมง
 const BUDGET = { M1: 13000, M2: 19000 };
 const HR = 36e5;
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,7 +22,7 @@ function normalize(it) {
   const hist = (it.price_history || []).map(p => p.price);
   return {
     id: it.id, chip: it.chip, price: it.price, hist: hist.length ? hist : [it.price],
-    title: it.title, url: it.url, loc: it.location || "เชียงใหม่", img: it.image || "",
+    title: it.title, url: it.url, loc: it.location || "", img: it.image || "",
     first: Date.parse(it.first_seen), seen: Date.parse(it.last_seen || it.first_seen),
     flags: it.flags || [], out: (it.flags || []).includes("maybe_sold"),
     isNew: NOW - Date.parse(it.first_seen) < 24 * HR,
@@ -30,12 +30,17 @@ function normalize(it) {
 }
 
 const st = { f: "all", tab: "deals" };
+const NOLOC = "ไม่ระบุพื้นที่";
+let provs = new Set(["เชียงใหม่", NOLOC]);
+try { const v = JSON.parse(localStorage.getItem("mbd-provs") || "null"); if (Array.isArray(v) && v.length) provs = new Set(v); } catch (e) {}
+const provOf = d => d.loc || NOLOC;
+const base = () => D.filter(d => provs.has(provOf(d)));
 let saved = new Set();
 try { saved = new Set(JSON.parse(localStorage.getItem("mbd-saved") || "[]")); } catch (e) {}
 const FL = [["all", "ทั้งหมด"], ["M1", "M1"], ["M2", "M2"], ["new", "ใหม่วันนี้"], ["drop", "ลดราคา"]];
 const match = (d, f) => f === "all" || d.chip === f || (f === "new" && d.isNew) || (f === "drop" && dropped(d));
-const items = () => st.tab === "saved" ? D.filter(d => saved.has(d.id)) : D.filter(d => match(d, st.f));
-const best = c => D.filter(d => d.chip === c && clean(d)).sort((a, b) => a.price - b.price)[0];
+const items = () => st.tab === "saved" ? D.filter(d => saved.has(d.id)) : base().filter(d => match(d, st.f));
+const best = c => base().filter(d => d.chip === c && clean(d)).sort((a, b) => a.price - b.price)[0];
 
 const lap = `<svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="3" width="46" height="30" rx="3"/><path d="M2 39h60l-3 3H5z"/></svg>`;
 const hsvg = `<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
@@ -56,7 +61,7 @@ function viewToday(xs) {
   const b = xs.filter(clean).sort((a, c) => a.price - c.price)[0] || xs[0];
   const shelf = (title, arr, f) => arr.length ? `<div class="shelf-h"><h3>${title}</h3>${st.tab === "deals" ? `<span data-f="${f}" style="cursor:pointer">ดูทั้งหมด</span>` : ""}</div><div class="shelf">${arr.map((d, i) => `<article class="sc glass pressable enter shine ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}<div class="cap">${price(d)}<div class="t">${esc(d.title)}</div></div></article>`).join("")}</div>` : "";
   const hero = b ? `<article class="story-card pressable enter shine" data-open="${esc(b.id)}">${media(b)}<div class="ttl"><small>${st.tab === "saved" ? "ที่ชอบ" : "ดีลแห่งวัน"}</small><h3>${b.chip} ที่ถูกที่สุด<br>${st.tab === "saved" ? "ในที่ชอบ" : "ในเชียงใหม่ตอนนี้"}</h3></div>
-    <div class="bot glass"><div>${price(b)}<div style="font-size:12px;color:var(--ink2)">${BUDGET[b.chip] >= b.price ? `ต่ำกว่างบ ${baht(BUDGET[b.chip] - b.price)} บาท` : "เกินงบนิดหน่อย"} · ${esc(b.loc)}</div></div><span class="go">ดู</span></div></article>` : "";
+    <div class="bot glass"><div>${price(b)}<div style="font-size:12px;color:var(--ink2)">${BUDGET[b.chip] >= b.price ? `ต่ำกว่างบ ${baht(BUDGET[b.chip] - b.price)} บาท` : "เกินงบนิดหน่อย"} · ${esc(b.loc || NOLOC)}</div></div><span class="go">ดู</span></div></article>` : "";
   const many = st.f === "all" && st.tab === "deals";
   return `<div class="today-date">${new Date().toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" })}</div>${hero}
     ${many ? shelf("ใหม่วันนี้", xs.filter(d => d.isNew), "new") + shelf("ลดราคา", xs.filter(dropped), "drop") + shelf("M2", xs.filter(d => d.chip === "M2"), "M2") : ""}
@@ -64,11 +69,13 @@ function viewToday(xs) {
 }
 
 function chips() {
-  $("chips").innerHTML = FL.map(([v, t]) => `<button class="chip glass" data-f="${v}" aria-pressed="${st.tab === "deals" && st.f === v}">${t}<small>${D.filter(d => match(d, v)).length}</small></button>`).join("");
+  const pl = [...provs], label = pl.length === 1 ? pl[0] : `${pl.find(p => p !== NOLOC) || pl[0]}${pl.length > 1 ? ` +${pl.length - 1}` : ""}`;
+  $("chips").innerHTML = `<button class="chip glass prov" data-prov aria-haspopup="dialog">📍 ${esc(label)} ▾</button>` +
+    FL.map(([v, t]) => `<button class="chip glass" data-f="${v}" aria-pressed="${st.tab === "deals" && st.f === v}">${t}<small>${base().filter(d => match(d, v)).length}</small></button>`).join("");
 }
 function view() {
   const xs = items();
-  $("view").innerHTML = xs.length ? viewToday(xs) : `<div class="empty">${st.tab === "saved" ? "ยังไม่มีดีลที่กด ♡ ไว้<br>เปิดดีลแล้วแตะ ♡ เพื่อเก็บ" : D.length ? "ยังไม่มีดีลในหมวดนี้" : "ยังไม่เจอดีลที่ตรงเงื่อนไข<br>ตัวหาจะเฝ้าต่อทุกชั่วโมง"}</div>`;
+  $("view").innerHTML = xs.length ? viewToday(xs) : `<div class="empty">${st.tab === "saved" ? "ยังไม่มีดีลที่กด ♡ ไว้<br>เปิดดีลแล้วแตะ ♡ เพื่อเก็บ" : D.length ? (base().length ? "ยังไม่มีดีลในหมวดนี้" : "ยังไม่มีดีลในจังหวัดที่เลือก<br>แตะ 📍 เพื่อเลือกจังหวัดเพิ่ม") : "ยังไม่เจอดีลที่ตรงเงื่อนไข<br>ตัวหาจะเฝ้าต่อทุกชั่วโมง"}</div>`;
 }
 const vt = fn => (document.startViewTransition && !RM) ? document.startViewTransition(fn) : fn();
 function pills() { const on = document.querySelector('.tab[aria-selected="true"]'), p = $("ind"); if (on && p) { p.style.left = on.offsetLeft + "px"; p.style.width = on.offsetWidth + "px"; } }
@@ -78,18 +85,36 @@ function open(id) {
   const d = D.find(x => x.id === id); if (!d) return;
   const s = $("sheet");
   s.innerHTML = `<div class="grab"></div><div style="position:relative;margin:0 12px">${media(d).replace('class="media"', 'class="media" style="margin:0"')}${heart(d)}</div><div class="body"><div>${price(d)}<div class="t">${esc(d.title)}</div>${warn(d)}</div>
-    <div class="facts"><div>รุ่น<b>${d.chip}</b></div><div>พื้นที่<b>${esc(d.loc)}</b></div><div>เจอครั้งแรก<b>${ago(d.first)}ที่แล้ว</b></div><div>เห็นล่าสุด<b>${ago(d.seen)}ที่แล้ว</b></div></div>
+    <div class="facts"><div>รุ่น<b>${d.chip}</b></div><div>จังหวัด<b>${esc(d.loc || NOLOC)}</b></div><div>เจอครั้งแรก<b>${ago(d.first)}ที่แล้ว</b></div><div>เห็นล่าสุด<b>${ago(d.seen)}ที่แล้ว</b></div></div>
     ${d.hist.length > 1 ? `<div class="hist"><h3>ประวัติราคา</h3>${spark(d.hist)}<div class="pts">${d.hist.map(x => `<span>${baht(x)}</span>`).join("")}</div></div>` : ""}</div>`;
   $("ctaA").href = d.url;
   const sc = $("scrim"); sc.hidden = false; s.scrollTop = 0;
   requestAnimationFrame(() => { sc.classList.add("on"); s.classList.add("on"); $("cta").classList.add("on"); });
   setTimeout(() => window.mascotReact && mascotReact(d), 450);
 }
+function openProv() {
+  const counts = {}; D.forEach(d => counts[provOf(d)] = (counts[provOf(d)] || 0) + 1);
+  const list = [...new Set(["เชียงใหม่", ...Object.keys(counts).filter(p => p !== NOLOC).sort((x, y) => (counts[y] - counts[x]) || x.localeCompare(y, "th")), NOLOC])];
+  $("sheet").innerHTML = `<div class="grab"></div><div class="body"><div class="prov-h"><h3>เลือกจังหวัดที่สนใจ</h3><span><button data-pall>ทั้งหมด</button> · <button data-pnone>ล้าง</button></span></div>
+    <p class="prov-sub">เว็บจะแสดงเฉพาะดีลในจังหวัดที่ติ๊กไว้ · แจ้งเตือน Telegram ยังส่งเฉพาะเชียงใหม่และไม่ระบุพื้นที่</p>
+    <div class="plist">${list.map(p => `<label class="pitem"><input type="checkbox" data-p="${esc(p)}" ${provs.has(p) ? "checked" : ""}><span class="box"></span><span class="pn">${esc(p)}</span><small>${counts[p] || 0} ดีล</small></label>`).join("")}</div></div>`;
+  $("cta").classList.remove("on");
+  const sc = $("scrim"); sc.hidden = false;
+  requestAnimationFrame(() => { sc.classList.add("on"); $("sheet").classList.add("on"); });
+}
+function applyProv() {
+  const on = [...document.querySelectorAll("[data-p]")].filter(i => i.checked).map(i => i.dataset.p);
+  provs = new Set(on); try { localStorage.setItem("mbd-provs", JSON.stringify(on)); } catch (e) {}
+  chips(); vt(view);
+}
 function close() { const sc = $("scrim"); sc.classList.remove("on"); $("sheet").classList.remove("on"); $("cta").classList.remove("on"); setTimeout(() => sc.hidden = true, 350); }
 
 document.addEventListener("click", e => {
   const h = e.target.closest("[data-heart]");
   if (h) { e.stopPropagation(); const id = h.dataset.heart; saved.has(id) ? saved.delete(id) : saved.add(id); h.setAttribute("aria-pressed", saved.has(id)); h.classList.remove("pop"); void h.offsetWidth; if (saved.has(id)) { h.classList.add("pop"); const r = h.getBoundingClientRect(); window.sparkle && sparkle(r.left + r.width / 2, r.top + r.height / 2); window.mascotSay && mascotSay("เก็บไว้ในที่ชอบแล้ว ♥", "happy"); } save(); if (st.tab === "saved") vt(view); return; }
+  if (e.target.closest("[data-prov]")) { openProv(); return; }
+  if (e.target.closest("[data-pall]")) { document.querySelectorAll("[data-p]").forEach(i => i.checked = true); applyProv(); return; }
+  if (e.target.closest("[data-pnone]")) { document.querySelectorAll("[data-p]").forEach(i => i.checked = false); applyProv(); return; }
   const f = e.target.closest("[data-f]");
   if (f) { st.f = f.dataset.f; if (st.tab !== "deals") { st.tab = "deals"; document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === "deals")); pills(); } chips(); vt(view); document.querySelector(`.chip[data-f="${st.f}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: RM ? "auto" : "smooth" }); return; }
   const t = e.target.closest("[data-tab]");
@@ -99,6 +124,7 @@ document.addEventListener("click", e => {
   if (e.target.id === "scrim") close();
 });
 addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+document.addEventListener("change", e => { if (e.target.matches("[data-p]")) applyProv(); });
 (() => { const s = $("sheet"); let y0 = null;
   s.addEventListener("touchstart", e => { if (s.scrollTop <= 0) y0 = e.touches[0].clientY; }, { passive: true });
   s.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) { s.style.transition = "none"; s.style.transform = `translateY(${dy}px)`; } }, { passive: true });
