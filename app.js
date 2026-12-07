@@ -70,8 +70,8 @@ function viewToday(xs) {
 
 function chips() {
   const pl = [...provs], label = pl.length === 1 ? pl[0] : `${pl.find(p => p !== NOLOC) || pl[0]}${pl.length > 1 ? ` +${pl.length - 1}` : ""}`;
-  $("chips").innerHTML = `<button class="chip glass prov" data-prov aria-haspopup="dialog">📍 ${esc(label)} ▾</button>` +
-    FL.map(([v, t]) => `<button class="chip glass" data-f="${v}" aria-pressed="${st.tab === "deals" && st.f === v}">${t}<small>${base().filter(d => match(d, v)).length}</small></button>`).join("");
+  $("chips").innerHTML = FL.map(([v, t]) => `<button class="chip glass" data-f="${v}" aria-pressed="${st.tab === "deals" && st.f === v}">${t}<small>${base().filter(d => match(d, v)).length}</small></button>`).join("") +
+    `<button class="chip prov" data-prov aria-haspopup="dialog">📍 ${esc(label)} ▾</button>`;
 }
 function view() {
   const xs = items();
@@ -96,7 +96,7 @@ function openProv() {
   const counts = {}; D.forEach(d => counts[provOf(d)] = (counts[provOf(d)] || 0) + 1);
   const list = [...new Set(["เชียงใหม่", ...Object.keys(counts).filter(p => p !== NOLOC).sort((x, y) => (counts[y] - counts[x]) || x.localeCompare(y, "th")), NOLOC])];
   $("sheet").innerHTML = `<div class="grab"></div><div class="body"><div class="prov-h"><h3>เลือกจังหวัดที่สนใจ</h3><span><button data-pall>ทั้งหมด</button> · <button data-pnone>ล้าง</button></span></div>
-    <p class="prov-sub">เว็บจะแสดงเฉพาะดีลในจังหวัดที่ติ๊กไว้ · แจ้งเตือน Telegram ยังส่งเฉพาะเชียงใหม่และไม่ระบุพื้นที่</p>
+    <p class="prov-sub">เว็บจะแสดงเฉพาะดีลในจังหวัดที่ติ๊กไว้ · Telegram ยังเตือนทุกจังหวัดเหมือนเดิม</p>
     <div class="plist">${list.map(p => `<label class="pitem"><input type="checkbox" data-p="${esc(p)}" ${provs.has(p) ? "checked" : ""}><span class="box"></span><span class="pn">${esc(p)}</span><small>${counts[p] || 0} ดีล</small></label>`).join("")}</div></div>`;
   $("cta").classList.remove("on");
   const sc = $("scrim"); sc.hidden = false;
