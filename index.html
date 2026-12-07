@@ -485,13 +485,15 @@ html,body{margin:0}
 @keyframes sw{from{background-position:0 100%}to{background-position:0 -20%;opacity:.2}}
 .spark{position:fixed;z-index:var(--z-sheet);width:6px;height:6px;border-radius:50%;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.owl *{animation:none!important}}
+.appicon .wink{animation:wk 3.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes wk{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.15)}}
 </style>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app">
   <header class="top" style="display:block">
-    <div class="brandrow"><span class="appicon" id="appicon"><svg viewBox="0 0 64 64" aria-label="โลโก้"><defs><radialGradient id="B1" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="oklch(0.85 0.1 200)"/><stop offset=".55" stop-color="oklch(0.55 0.18 265)"/><stop offset="1" stop-color="oklch(0.32 0.16 290)"/></radialGradient><linearGradient id="B2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#B1)"/><ellipse cx="26" cy="15" rx="17" ry="7" fill="url(#B2)" opacity=".55"/><path d="M19 24h26a2 2 0 0 1 2 2v14H17V26a2 2 0 0 1 2-2z" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 44h40" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="44" cy="20" r="6" fill="oklch(0.85 0.19 140)" stroke="#fff" stroke-width="2"/></svg></span><div><h1>OwlFinder</h1><div class="sub">ฮูกเฝ้าดีล MacBook มือสอง · M1 ≤ 13,000 · M2 ≤ 19,000</div></div></div>
+    <div class="brandrow"><span class="appicon" id="appicon"><svg viewBox="0 0 120 120" aria-label="OwlFinder"><defs><linearGradient id="ofh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="oklch(0.86 0.08 300)"/><stop offset="1" stop-color="oklch(0.66 0.14 285)"/></linearGradient></defs><rect width="120" height="120" rx="0" fill="url(#ofh)"/><path d="M28 40 24 22 46 34zM92 40 96 22 74 34z" fill="oklch(0.38 0.1 285)"/><path d="M60 30c26 0 38 18 38 40 0 22-17 34-38 34S22 92 22 70c0-22 12-38 38-40z" fill="oklch(0.38 0.1 285)"/><path class="wink" d="M32 64q8-8 16 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="76" cy="62" r="17" fill="oklch(0.96 0.03 280)" stroke="#fff" stroke-width="5"/><circle cx="76" cy="62" r="7" fill="oklch(0.25 0.08 285)"/><circle cx="79" cy="58" r="2.6" fill="#fff"/><path d="M88 75 100 90" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M55 80h10l-5 8z" fill="oklch(0.82 0.15 75)"/></svg></span><div><h1>OwlFinder</h1><div class="sub">ฮูกเฝ้าดีล MacBook มือสอง · M1 ≤ 13,000 · M2 ≤ 19,000</div></div></div>
     <div class="status glass" id="status">
       <div class="row1"><div class="cring"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" class="trk"/><circle cx="23" cy="23" r="20" class="prg" id="prg"/></svg></div>
         <div><div class="h"><span class="dot"></span><span id="stH">กำลังโหลด…</span></div><div class="d" id="stD"></div></div>
