@@ -533,7 +533,12 @@ html,body{margin:0}
 .lcard .media{aspect-ratio:1}
 .lcard .badges{position:absolute;left:8px;top:8px;display:flex;gap:4px;z-index:2}
 .lcard .heart{width:32px;height:32px;right:8px;top:8px}
-.pcount{position:absolute;right:8px;top:calc(100cqw - 28px);font-size:10.5px;font-weight:700;color:#fff;background:oklch(0 0 0/.45);padding:2px 7px;border-radius:999px;z-index:2}
+.pcount{position:absolute;right:8px;top:calc(100cqw - 32px);display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#fff;padding:4px 9px;border-radius:10px;z-index:2;background:oklch(1 0 0/.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px oklch(1 0 0/.35)}
+.pcount .ic{width:14px;height:14px}
+.ic{width:13px;height:13px;flex:none}
+.lmeta span{display:inline-flex;align-items:center;gap:3px}
+.chip.prov{display:inline-flex;align-items:center;gap:5px}
+.chip.prov .ic{width:15px;height:15px}
 .lbd{padding:9px 11px 12px;display:grid;gap:5px;align-content:start}
 .lbd .price{font-size:19px;line-height:1.1}
 .under{font-size:11.5px;font-weight:700;color:var(--brand)}.under.over{color:var(--warn)}
@@ -558,7 +563,7 @@ html,body{margin:0}
         <div class="clock"><span class="lbl" id="clkL">สแกนรอบหน้าใน</span><span class="tm"><span id="mm">--</span><i>:</i><span class="ss" id="ss">--</span></span></div></div>
     </div>
   </header>
-  <nav class="chipbar" id="chipbar" aria-label="กรองดีล"><div class="chipscroll" id="chips"></div><button class="chip prov" id="provBtn" data-prov aria-haspopup="dialog">📍</button></nav>
+  <nav class="chipbar" id="chipbar" aria-label="กรองดีล"><div class="chipscroll" id="chips"></div><button class="chip prov" id="provBtn" data-prov aria-haspopup="dialog" aria-label="เลือกจังหวัด"></button></nav>
   <main id="view"><div class="empty">กำลังโหลดดีล…</div></main>
 </div>
 <nav class="tabs glass" role="tablist"><span class="ind" id="ind"></span>
@@ -579,7 +584,7 @@ html,body{margin:0}
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-label="รายละเอียดดีล"></section>
 <div class="cta" id="cta"><a href="#" id="ctaA" target="_blank" rel="noopener">เปิดประกาศใน Facebook ↗</a></div>
-<script src="app.js?v=f7a7a14a"></script>
-<script src="mascot.js?v=2b7e9998"></script>
+<script src="app.js?v=21339b22"></script>
+<script src="mascot.js?v=e61a7ffa"></script>
 </body>
 </html>

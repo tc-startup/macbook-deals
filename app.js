@@ -77,6 +77,11 @@ const match = (d, f) => f === "all" || d.chip === f || (f === "mini" && d.chip.s
 const items = () => st.tab === "saved" ? D.filter(d => saved.has(d.id)) : base().filter(d => match(d, st.f));
 const best = c => base().filter(d => d.chip === c && clean(d)).sort((a, b) => a.price - b.price)[0];
 
+const ICON = {
+  photos: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="14" height="13" rx="2.5"/><path d="M17 4H6a3 3 0 0 0-3 3v10"/><circle cx="12" cy="11.5" r="1.4"/><path d="m21 17-3.5-3.5L11 20"/></svg>`,
+  pin: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
+  clock: `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+};
 const lap = `<svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="3" width="46" height="30" rx="3"/><path d="M2 39h60l-3 3H5z"/></svg>`;
 const hsvg = `<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>`;
 const media = d => `<div class="media">${d.img ? `<img src="${esc(d.img)}" alt="" loading="lazy">` : `<div class="ph">${lap}</div>`}</div>`;
@@ -115,20 +120,20 @@ function viewList(xs) {
   return `<div class="lhead"><div class="r1"><button class="back glass" data-home aria-label="กลับหน้าหลัก">‹</button><h2 class="lt">${label === "ทั้งหมด" ? "ดีลทั้งหมด" : label}<small>${!provs ? "ทุกจังหวัด" : pl.length === 1 ? pl[0] : pl.length + " จังหวัด"} · ${xs.length} รายการ</small></h2></div>
     <div class="sorts">${SORTS.map(([k, t]) => `<button class="glass" data-sort="${k}" aria-pressed="${st.sort === k}">${t}</button>`).join("")}</div>
     <div class="lstats"><span><b>${xs.length}</b> ดีล</span><span>ถูกสุด <b>${baht(prices[0])}</b></span><span>ราคากลาง <b>${baht(med)}</b></span><span>ใหม่วันนี้ <b>${xs.filter(d => d.isNew).length}</b></span></div></div>
-    <div class="lgrid">${xs.map((d, i) => `<article class="lcard glass pressable enter ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}${d.imgs.length > 1 ? `<span class="pcount">📷 ${d.imgs.length}</span>` : ""}
+    <div class="lgrid">${xs.map((d, i) => `<article class="lcard glass pressable enter ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}${d.imgs.length > 1 ? `<span class="pcount" aria-label="${d.imgs.length} รูป">${ICON.photos}${d.imgs.length}</span>` : ""}
       <div class="lbd"><span class="price">${baht(d.price)} ฿${dropped(d) ? `<s>${baht(d.hist[0])}</s>` : ""}</span>${under(d)}<div class="t">${esc(d.title)}</div>${specHtml(d)}
-      <div class="lmeta"><span>📍 ${esc(d.loc || NOLOC)}</span><span>${ago(d.first)}</span></div>${warn(d)}</div></article>`).join("")}</div>`;
+      <div class="lmeta"><span>${ICON.pin}${esc(d.loc || NOLOC)}</span><span>${ICON.clock}${ago(d.first)}</span></div>${warn(d)}</div></article>`).join("")}</div>`;
 }
 function chips() {
   const pl = provs ? [...provs] : [], label = !provs ? "ทุกจังหวัด" : pl.length === 1 ? pl[0] : `${pl.length} จังหวัด`;
   $("chips").innerHTML = FL.map(([v, t]) => `<button class="chip glass" data-f="${v}" aria-pressed="${st.tab === "deals" && st.f === v}">${t}<small>${base().filter(d => match(d, v)).length}</small></button>`).join("");
-  $("provBtn").textContent = `📍 ${label} ▾`;
+  $("provBtn").innerHTML = `${ICON.pin}<span>${esc(label)}</span><span aria-hidden="true">▾</span>`;
 }
 function view() {
   const xs = items();
   const listMode = st.view === "list";
   document.body.classList.toggle("listmode", listMode);
-  $("view").innerHTML = xs.length ? (listMode ? viewList(xs) : viewToday(xs)) : `<div class="empty">${st.tab === "saved" ? "ยังไม่มีดีลที่กด ♡ ไว้<br>เปิดดีลแล้วแตะ ♡ เพื่อเก็บ" : D.length ? (base().length ? "ยังไม่มีดีลในหมวดนี้" : "ยังไม่มีดีลในจังหวัดที่เลือก<br>แตะ 📍 เพื่อเลือกจังหวัดเพิ่ม") : "ยังไม่เจอดีลที่ตรงเงื่อนไข<br>ตัวหาจะเฝ้าต่อทุกชั่วโมง"}</div>`;
+  $("view").innerHTML = xs.length ? (listMode ? viewList(xs) : viewToday(xs)) : `<div class="empty">${st.tab === "saved" ? "ยังไม่มีดีลที่กด ♡ ไว้<br>เปิดดีลแล้วแตะ ♡ เพื่อเก็บ" : D.length ? (base().length ? "ยังไม่มีดีลในหมวดนี้" : "ยังไม่มีดีลในจังหวัดที่เลือก<br>แตะปุ่มจังหวัดด้านบนเพื่อเลือกเพิ่ม") : "ยังไม่เจอดีลที่ตรงเงื่อนไข<br>ตัวหาจะเฝ้าต่อทุกชั่วโมง"}</div>`;
 }
 const vt = fn => (document.startViewTransition && !RM) ? document.startViewTransition(fn) : fn();
 function pills() { const on = document.querySelector('.tab[aria-selected="true"]'), p = $("ind"); if (on && p) { p.style.left = on.offsetLeft + "px"; p.style.width = on.offsetWidth + "px"; } }
