@@ -18,11 +18,16 @@ const WARN = {
   maybe_sold: ["", "อาจขายแล้ว"],
 };
 
+function cleanDesc(t) {
+  return t.split("\n").map(s => s.trim())
+    .filter((s, i, arr) => s && !/^(Details|รายละเอียด|See (more|less)|ดู(เพิ่มเติม|น้อยลง))$/i.test(s) && s !== arr[i - 1])
+    .join("\n").replace(/… ?(See more|ดูเพิ่มเติม)/g, "").trim();
+}
 function normalize(it) {
   const hist = (it.price_history || []).map(p => p.price);
   return {
     id: it.id, chip: it.chip, price: it.price, hist: hist.length ? hist : [it.price],
-    title: it.title, url: it.url, loc: it.location || "", img: it.image || "",
+    title: it.title, url: it.url, desc: cleanDesc(it.description || ""), loc: it.location || "", img: it.image || "",
     first: Date.parse(it.first_seen), seen: Date.parse(it.last_seen || it.first_seen),
     flags: it.flags || [], out: (it.flags || []).includes("maybe_sold"),
     isNew: NOW - Date.parse(it.first_seen) < 24 * HR,
@@ -86,6 +91,7 @@ function open(id) {
   const s = $("sheet");
   s.innerHTML = `<div class="grab"></div><div style="position:relative;margin:0 12px">${media(d).replace('class="media"', 'class="media" style="margin:0"')}${heart(d)}</div><div class="body"><div>${price(d)}<div class="t">${esc(d.title)}</div>${warn(d)}</div>
     <div class="facts"><div>รุ่น<b>${d.chip}</b></div><div>จังหวัด<b>${esc(d.loc || NOLOC)}</b></div><div>เจอครั้งแรก<b>${ago(d.first)}ที่แล้ว</b></div><div>เห็นล่าสุด<b>${ago(d.seen)}ที่แล้ว</b></div></div>
+    ${d.desc ? `<div class="desc"><h3>รายละเอียดจากผู้ขาย</h3><div class="dtext" id="dtext">${esc(d.desc)}</div>${d.desc.split("\n").length > 7 || d.desc.length > 320 ? `<button class="more" data-more>อ่านเพิ่ม</button>` : ""}</div>` : `<div class="desc empty-desc">ยังไม่ได้อ่านรายละเอียดโพสต์นี้ · กดเปิดประกาศเพื่อดูใน Facebook</div>`}
     ${d.hist.length > 1 ? `<div class="hist"><h3>ประวัติราคา</h3>${spark(d.hist)}<div class="pts">${d.hist.map(x => `<span>${baht(x)}</span>`).join("")}</div></div>` : ""}</div>`;
   $("ctaA").href = d.url;
   const sc = $("scrim"); sc.hidden = false; s.scrollTop = 0;
@@ -112,6 +118,7 @@ function close() { const sc = $("scrim"); sc.classList.remove("on"); $("sheet").
 document.addEventListener("click", e => {
   const h = e.target.closest("[data-heart]");
   if (h) { e.stopPropagation(); const id = h.dataset.heart; saved.has(id) ? saved.delete(id) : saved.add(id); h.setAttribute("aria-pressed", saved.has(id)); h.classList.remove("pop"); void h.offsetWidth; if (saved.has(id)) { h.classList.add("pop"); const r = h.getBoundingClientRect(); window.sparkle && sparkle(r.left + r.width / 2, r.top + r.height / 2); window.mascotSay && mascotSay("เก็บไว้ในที่ชอบแล้ว ♥", "happy"); } save(); if (st.tab === "saved") vt(view); return; }
+  if (e.target.closest("[data-more]")) { const t = $("dtext"); t.classList.toggle("open"); e.target.closest("[data-more]").textContent = t.classList.contains("open") ? "ย่อ" : "อ่านเพิ่ม"; return; }
   if (e.target.closest("[data-prov]")) { openProv(); return; }
   if (e.target.closest("[data-pall]")) { document.querySelectorAll("[data-p]").forEach(i => i.checked = true); applyProv(); return; }
   if (e.target.closest("[data-pnone]")) { document.querySelectorAll("[data-p]").forEach(i => i.checked = false); applyProv(); return; }

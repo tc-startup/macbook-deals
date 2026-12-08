@@ -491,6 +491,13 @@ html,body{margin:0}
 @media (prefers-reduced-motion:reduce){.owl *{animation:none!important}}
 .appicon .wink{animation:wk 3.6s infinite;transform-box:fill-box;transform-origin:center}
 @keyframes wk{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.15)}}
+.desc{border-radius:18px;padding:12px 14px;background:color-mix(in oklch,var(--ink) 6%,transparent)}
+.desc h3{font-size:14px;margin:0 0 6px}
+.dtext{white-space:pre-line;font-size:14px;line-height:1.6;max-height:9.6em;overflow:hidden;position:relative;transition:max-height .45s var(--ease)}
+.dtext:not(.open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.4em;background:linear-gradient(transparent,color-mix(in oklch,var(--glass-hi) 92%,var(--bg)))}
+.dtext.open{max-height:none}
+.desc .more{margin-top:6px;font-weight:700;color:var(--brand);font-size:14px}
+.empty-desc{font-size:13px;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -525,7 +532,7 @@ html,body{margin:0}
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-label="รายละเอียดดีล"></section>
 <div class="cta" id="cta"><a href="#" id="ctaA" target="_blank" rel="noopener">เปิดประกาศใน Facebook ↗</a></div>
-<script src="app.js?v=1a9e6d44"></script>
+<script src="app.js?v=11c6e553"></script>
 <script src="mascot.js?v=2b7e9998"></script>
 </body>
 </html>
