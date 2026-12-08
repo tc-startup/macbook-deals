@@ -57,7 +57,8 @@ function specs(d) {
 const batt = d => { const s = specs(d).find(x => x[1].startsWith("แบต")); return s ? +s[1].match(/\d+/)[0] : 0; };
 // ผู้ขายลงซ้ำทั้งในกลุ่มและ Marketplace → รวมเหลือใบที่มีรูปมากกว่า
 function dedupe(xs) {
-  const key = d => d.price + "|" + d.title.toLowerCase().replace(/[^a-z0-9ก-๙]/g, "").slice(0, 24);
+  const norm = d => d.title.toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
+  const key = d => norm(d).length >= 20 ? d.price + "|" + norm(d).slice(0, 32) : "id:" + d.id; // ชื่อสั้นทั่วไปอาจเป็นคนละเครื่อง
   const m = new Map();
   for (const d of xs) { const k = key(d), o = m.get(k); if (!o || d.imgs.length > o.imgs.length) m.set(k, d); }
   return [...m.values()];
