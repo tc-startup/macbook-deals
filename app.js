@@ -38,10 +38,11 @@ function normalize(it) {
 
 const st = { f: "all", tab: "deals" };
 const NOLOC = "ไม่ระบุพื้นที่";
-let provs = new Set(["เชียงใหม่", NOLOC]);
-try { const v = JSON.parse(localStorage.getItem("mbd-provs") || "null"); if (Array.isArray(v) && v.length) provs = new Set(v); } catch (e) {}
+let provs = null; // null = ทุกจังหวัด (ค่าเริ่มต้น — จอม: เอาทั่วประเทศ)
+try { const v = JSON.parse(localStorage.getItem("mbd-provs2") || "null"); if (Array.isArray(v) && v.length) provs = new Set(v); } catch (e) {}
+const inProv = p => !provs || provs.has(p);
 const provOf = d => d.loc || NOLOC;
-const base = () => D.filter(d => provs.has(provOf(d)));
+const base = () => D.filter(d => inProv(provOf(d)));
 let saved = new Set();
 try { saved = new Set(JSON.parse(localStorage.getItem("mbd-saved") || "[]")); } catch (e) {}
 const FL = [["all", "ทั้งหมด"], ["M1", "M1"], ["M2", "M2"], ["new", "ใหม่วันนี้"], ["drop", "ลดราคา"]];
@@ -67,7 +68,7 @@ function spark(v, w = 300, h = 64) {
 function viewToday(xs) {
   const b = xs.filter(clean).sort((a, c) => a.price - c.price)[0] || xs[0];
   const shelf = (title, arr, f) => arr.length ? `<div class="shelf-h"><h3>${title}</h3>${st.tab === "deals" ? `<span data-f="${f}" style="cursor:pointer">ดูทั้งหมด</span>` : ""}</div><div class="shelf">${arr.map((d, i) => `<article class="sc glass pressable enter shine ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}<div class="cap">${price(d)}<div class="t">${esc(d.title)}</div></div></article>`).join("")}</div>` : "";
-  const hero = b ? `<article class="story-card pressable enter shine" data-open="${esc(b.id)}">${media(b)}<div class="ttl"><small>${st.tab === "saved" ? "ที่ชอบ" : "ดีลแห่งวัน"}</small><h3>${b.chip} ที่ถูกที่สุด<br>${st.tab === "saved" ? "ในที่ชอบ" : (() => { const pl = [...provs].filter(x => x !== NOLOC); return pl.length === 1 ? `ใน${pl[0]}ตอนนี้` : "ตอนนี้"; })()}</h3></div>
+  const hero = b ? `<article class="story-card pressable enter shine" data-open="${esc(b.id)}">${media(b)}<div class="ttl"><small>${st.tab === "saved" ? "ที่ชอบ" : "ดีลแห่งวัน"}</small><h3>${b.chip} ที่ถูกที่สุด<br>${st.tab === "saved" ? "ในที่ชอบ" : (() => { const pl = provs ? [...provs].filter(x => x !== NOLOC) : []; return pl.length === 1 ? `ใน${pl[0]}ตอนนี้` : "ตอนนี้"; })()}</h3></div>
     <div class="bot glass"><div>${price(b)}<div style="font-size:12px;color:var(--ink2)">${BUDGET[b.chip] >= b.price ? `ต่ำกว่างบ ${baht(BUDGET[b.chip] - b.price)} บาท` : "เกินงบนิดหน่อย"} · ${esc(b.loc || NOLOC)}</div></div><span class="go">ดู</span></div></article>` : "";
   const many = st.f === "all" && st.tab === "deals";
   return `<div class="today-date">${new Date().toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" })}</div>${hero}
@@ -76,9 +77,9 @@ function viewToday(xs) {
 }
 
 function chips() {
-  const pl = [...provs], label = pl.length === 1 ? pl[0] : `${pl.find(p => p !== NOLOC) || pl[0]}${pl.length > 1 ? ` +${pl.length - 1}` : ""}`;
+  const pl = provs ? [...provs] : [], label = !provs ? "ทุกจังหวัด" : pl.length === 1 ? pl[0] : `${pl.length} จังหวัด`;
   $("chips").innerHTML = FL.map(([v, t]) => `<button class="chip glass" data-f="${v}" aria-pressed="${st.tab === "deals" && st.f === v}">${t}<small>${base().filter(d => match(d, v)).length}</small></button>`).join("");
-  $("provBtn").textContent = `📍 ${pl.length > 1 ? `${pl.length} จังหวัด` : label} ▾`;
+  $("provBtn").textContent = `📍 ${label} ▾`;
 }
 function view() {
   const xs = items();
@@ -122,17 +123,19 @@ function open(id) {
 }
 function openProv() {
   const counts = {}; D.forEach(d => counts[provOf(d)] = (counts[provOf(d)] || 0) + 1);
-  const list = [...new Set(["เชียงใหม่", ...Object.keys(counts).filter(p => p !== NOLOC).sort((x, y) => (counts[y] - counts[x]) || x.localeCompare(y, "th")), NOLOC])];
+  const list = [...new Set([...Object.keys(counts).filter(p => p !== NOLOC).sort((x, y) => (counts[y] - counts[x]) || x.localeCompare(y, "th")), NOLOC])];
   $("sheet").innerHTML = `<div class="grab"></div><div class="body"><div class="prov-h"><h3>เลือกจังหวัดที่สนใจ</h3><span><button data-pall>ทั้งหมด</button> · <button data-pnone>ล้าง</button></span></div>
-    <p class="prov-sub">เว็บจะแสดงเฉพาะดีลในจังหวัดที่ติ๊กไว้ · Telegram ยังเตือนทุกจังหวัดเหมือนเดิม</p>
-    <div class="plist">${list.map(p => `<label class="pitem"><input type="checkbox" data-p="${esc(p)}" ${provs.has(p) ? "checked" : ""}><span class="box"></span><span class="pn">${esc(p)}</span><small>${counts[p] || 0} ดีล</small></label>`).join("")}</div></div>`;
+    <p class="prov-sub">เว็บจะแสดงเฉพาะจังหวัดที่ติ๊ก (เริ่มต้น = ทุกจังหวัด) · Telegram เตือนทุกจังหวัด</p>
+    <div class="plist">${list.map(p => `<label class="pitem"><input type="checkbox" data-p="${esc(p)}" ${inProv(p) ? "checked" : ""}><span class="box"></span><span class="pn">${esc(p)}</span><small>${counts[p] || 0} ดีล</small></label>`).join("")}</div></div>`;
   $("cta").classList.remove("on");
   const sc = $("scrim"); sc.hidden = false;
   requestAnimationFrame(() => { sc.classList.add("on"); $("sheet").classList.add("on"); });
 }
 function applyProv() {
   const on = [...document.querySelectorAll("[data-p]")].filter(i => i.checked).map(i => i.dataset.p);
-  provs = new Set(on); try { localStorage.setItem("mbd-provs", JSON.stringify(on)); } catch (e) {}
+  const all = document.querySelectorAll("[data-p]").length;
+  provs = on.length === all ? null : new Set(on);
+  try { provs ? localStorage.setItem("mbd-provs2", JSON.stringify(on)) : localStorage.removeItem("mbd-provs2"); } catch (e) {}
   chips(); vt(view);
 }
 function close() { const sc = $("scrim"); sc.classList.remove("on"); $("sheet").classList.remove("on"); $("cta").classList.remove("on"); setTimeout(() => sc.hidden = true, 350); }
