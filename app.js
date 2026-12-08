@@ -1,5 +1,5 @@
 // OwlFinder — หน้าเว็บอ่าน data.json ที่ตัวหาเขียนทุกชั่วโมง
-const BUDGET = { M1: 13000, M2: 19000 };
+const BUDGET = { M1: 13000, M2: 19000, "Mini M1": 14000, "Mini M2": 14000 };
 const HR = 36e5;
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = id => document.getElementById(id);
@@ -71,8 +71,8 @@ const provOf = d => d.loc || NOLOC;
 const base = () => D.filter(d => inProv(provOf(d)));
 let saved = new Set();
 try { saved = new Set(JSON.parse(localStorage.getItem("mbd-saved") || "[]")); } catch (e) {}
-const FL = [["all", "ทั้งหมด"], ["M1", "M1"], ["M2", "M2"], ["new", "ใหม่วันนี้"], ["drop", "ลดราคา"]];
-const match = (d, f) => f === "all" || d.chip === f || (f === "new" && d.isNew) || (f === "drop" && dropped(d));
+const FL = [["all", "ทั้งหมด"], ["M1", "Air M1"], ["M2", "Air M2"], ["mini", "Mac mini"], ["new", "ใหม่วันนี้"], ["drop", "ลดราคา"]];
+const match = (d, f) => f === "all" || d.chip === f || (f === "mini" && d.chip.startsWith("Mini")) || (f === "new" && d.isNew) || (f === "drop" && dropped(d));
 const items = () => st.tab === "saved" ? D.filter(d => saved.has(d.id)) : base().filter(d => match(d, st.f));
 const best = c => base().filter(d => d.chip === c && clean(d)).sort((a, b) => a.price - b.price)[0];
 
@@ -94,11 +94,11 @@ function spark(v, w = 300, h = 64) {
 function viewToday(xs) {
   const b = xs.filter(clean).sort((a, c) => a.price - c.price)[0] || xs[0];
   const shelf = (title, arr, f) => arr.length ? `<div class="shelf-h"><h3>${title}</h3><button class="seeall" data-f="${f}" data-list="1">ดูทั้งหมด ›</button></div><div class="shelf">${arr.map((d, i) => `<article class="sc glass pressable enter shine ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}<div class="cap">${price(d)}<div class="t">${esc(d.title)}</div></div></article>`).join("")}</div>` : "";
-  const hero = b ? `<article class="story-card pressable enter shine" data-open="${esc(b.id)}">${media(b)}<div class="ttl"><small>${st.tab === "saved" ? "ที่ชอบ" : "ดีลแห่งวัน"}</small><h3>${b.chip} ที่ถูกที่สุด<br>${st.tab === "saved" ? "ในที่ชอบ" : (() => { const pl = provs ? [...provs].filter(x => x !== NOLOC) : []; return pl.length === 1 ? `ใน${pl[0]}ตอนนี้` : "ตอนนี้"; })()}</h3></div>
+  const hero = b ? `<article class="story-card pressable enter shine" data-open="${esc(b.id)}">${media(b)}<div class="ttl"><small>${st.tab === "saved" ? "ที่ชอบ" : "ดีลแห่งวัน"}</small><h3>${b.chip.startsWith("Mini") ? "Mac " + b.chip.replace("Mini ", "mini ") : "Air " + b.chip} ที่ถูกที่สุด<br>${st.tab === "saved" ? "ในที่ชอบ" : (() => { const pl = provs ? [...provs].filter(x => x !== NOLOC) : []; return pl.length === 1 ? `ใน${pl[0]}ตอนนี้` : "ตอนนี้"; })()}</h3></div>
     <div class="bot glass"><div>${price(b)}<div style="font-size:12px;color:var(--ink2)">${BUDGET[b.chip] >= b.price ? `ต่ำกว่างบ ${baht(BUDGET[b.chip] - b.price)} บาท` : "เกินงบนิดหน่อย"} · ${esc(b.loc || NOLOC)}</div></div><span class="go">ดู</span></div></article>` : "";
   const many = st.f === "all" && st.tab === "deals";
   return `<div class="today-date">${new Date().toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" })}</div>${hero}
-    ${many ? shelf("ใหม่วันนี้", xs.filter(d => d.isNew), "new") + shelf("ลดราคา", xs.filter(dropped), "drop") + shelf("M2", xs.filter(d => d.chip === "M2"), "M2") : ""}
+    ${many ? shelf("ใหม่วันนี้", xs.filter(d => d.isNew), "new") + shelf("ลดราคา", xs.filter(dropped), "drop") + shelf("Air M2", xs.filter(d => d.chip === "M2"), "M2") + shelf("Mac mini", xs.filter(d => d.chip.startsWith("Mini")), "mini") : ""}
     ${shelf(many ? "ทั้งหมด" : `${xs.length} รายการ`, xs, "all")}`;
 }
 
