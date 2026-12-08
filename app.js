@@ -9,7 +9,7 @@ let NOW = Date.now(), D = [], STATUS = {};
 
 const ago = t => { const m = Math.max(1, Math.round((NOW - t) / 6e4)); return m < 60 ? `${m} นาที` : m < 1440 ? `${Math.round(m / 60)} ชม.` : `${Math.round(m / 1440)} วัน`; };
 const dropped = d => d.hist.length > 1 && d.price < d.hist[0];
-const clean = d => !d.out && !["suspicious_low", "near_budget", "maybe_chip", "installment"].some(f => d.flags.includes(f));
+const clean = d => !d.out && !["suspicious_low", "near_budget", "maybe_chip", "installment"].some(f => d.flags.includes(f)) && d.price <= BUDGET[d.chip];
 const WARN = {
   suspicious_low: ["bad", "⚠️ ถูกผิดปกติ — ระวังมิจฉาชีพ"],
   maybe_chip: ["", d => `❓ อาจเป็น ${d.chip} — ถามผู้ขายก่อน`],
@@ -72,8 +72,8 @@ const provOf = d => d.loc || NOLOC;
 const base = () => D.filter(d => inProv(provOf(d)));
 let saved = new Set();
 try { saved = new Set(JSON.parse(localStorage.getItem("mbd-saved") || "[]")); } catch (e) {}
-const FL = [["all", "ทั้งหมด"], ["M1", "Air M1"], ["M2", "Air M2"], ["mini", "Mac mini"], ["new", "ใหม่วันนี้"], ["drop", "ลดราคา"]];
-const match = (d, f) => f === "all" || d.chip === f || (f === "mini" && d.chip.startsWith("Mini")) || (f === "new" && d.isNew) || (f === "drop" && dropped(d));
+const FL = [["all", "ทั้งหมด"], ["M1", "Air M1"], ["M2", "Air M2"], ["mini", "Mac mini"], ["ram16", "RAM 16GB"], ["new", "ใหม่วันนี้"], ["drop", "ลดราคา"]];
+const match = (d, f) => f === "all" || d.chip === f || (f === "mini" && d.chip.startsWith("Mini")) || (f === "ram16" && d.flags.includes("ram16")) || (f === "new" && d.isNew) || (f === "drop" && dropped(d));
 const items = () => st.tab === "saved" ? D.filter(d => saved.has(d.id)) : base().filter(d => match(d, st.f));
 const best = c => base().filter(d => d.chip === c && clean(d)).sort((a, b) => a.price - b.price)[0];
 
@@ -104,13 +104,13 @@ function viewToday(xs) {
     <div class="bot glass"><div>${price(b)}<div style="font-size:12px;color:var(--ink2)">${BUDGET[b.chip] >= b.price ? `ต่ำกว่างบ ${baht(BUDGET[b.chip] - b.price)} บาท` : "เกินงบนิดหน่อย"} · ${esc(b.loc || NOLOC)}</div></div><span class="go">ดู</span></div></article>` : "";
   const many = st.f === "all" && st.tab === "deals";
   return `<div class="today-date">${new Date().toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" })}</div>${hero}
-    ${many ? shelf("ใหม่วันนี้", xs.filter(d => d.isNew), "new") + shelf("ลดราคา", xs.filter(dropped), "drop") + shelf("Air M2", xs.filter(d => d.chip === "M2"), "M2") + shelf("Mac mini", xs.filter(d => d.chip.startsWith("Mini")), "mini") : ""}
+    ${many ? shelf("RAM 16GB", xs.filter(d => d.flags.includes("ram16")), "ram16") + shelf("ใหม่วันนี้", xs.filter(d => d.isNew), "new") + shelf("ลดราคา", xs.filter(dropped), "drop") + shelf("Air M2", xs.filter(d => d.chip === "M2"), "M2") + shelf("Mac mini", xs.filter(d => d.chip.startsWith("Mini")), "mini") : ""}
     ${shelf(many ? "ทั้งหมด" : `${xs.length} รายการ`, xs, "all")}`;
 }
 
 const SORTS = [["cheap", "ถูกสุด"], ["new", "ใหม่สุด"], ["batt", "แบตดีสุด"], ["under", "คุ้มสุด"]];
 const SORTF = { cheap: (a, b) => a.price - b.price, new: (a, b) => b.first - a.first, batt: (a, b) => batt(b) - batt(a), under: (a, b) => (BUDGET[b.chip] - b.price) - (BUDGET[a.chip] - a.price) };
-const under = d => { const g = BUDGET[d.chip] - d.price; return g >= 0 ? `<span class="under">ต่ำกว่างบ ${baht(g)}</span>` : `<span class="under over">เกินงบ ${baht(-g)}</span>`; };
+const under = d => { const g = BUDGET[d.chip] - d.price; if (g < 0 && d.flags.includes("ram16")) return `<span class="under">RAM 16GB · ไม่จำกัดงบ</span>`; return g >= 0 ? `<span class="under">ต่ำกว่างบ ${baht(g)}</span>` : `<span class="under over">เกินงบ ${baht(-g)}</span>`; };
 const specHtml = d => { const s = specs(d); return s.length ? `<div class="specs">${s.map(([k, v]) => `<span class="sp ${k}">${esc(v)}</span>`).join("")}</div>` : ""; };
 function viewList(xs) {
   xs = [...xs].sort(SORTF[st.sort]);
