@@ -21,7 +21,9 @@ const WARN = {
 function cleanDesc(t) {
   return t.split("\n").map(s => s.trim())
     .filter((s, i, arr) => s && !/^(Details|รายละเอียด|See (more|less)|ดู(เพิ่มเติม|น้อยลง))$/i.test(s) && s !== arr[i - 1])
-    .join("\n").replace(/… ?(See more|ดูเพิ่มเติม)/g, "").trim();
+    .join("\n").replace(/… ?(See more|ดูเพิ่มเติม)/g, "")
+    .replace(/^(Condition|สภาพ)\n(.+)$/m, (_, k, v) => "สภาพ: " + ({ "Used – like new": "มือสอง – เหมือนใหม่", "Used – good": "มือสอง – ดี", "Used – fair": "มือสอง – พอใช้", "New": "ของใหม่" }[v] || v))
+    .trim();
 }
 function normalize(it) {
   const hist = (it.price_history || []).map(p => p.price);
