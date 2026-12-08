@@ -58,7 +58,8 @@ const batt = d => { const s = specs(d).find(x => x[1].startsWith("แบต")); 
 // ผู้ขายลงซ้ำทั้งในกลุ่มและ Marketplace → รวมเหลือใบที่มีรูปมากกว่า
 function dedupe(xs) {
   const norm = d => d.title.toLowerCase().replace(/[^a-z0-9ก-๙]/g, "");
-  const key = d => norm(d).length >= 20 ? d.price + "|" + norm(d).slice(0, 32) : "id:" + d.id; // ชื่อสั้นทั่วไปอาจเป็นคนละเครื่อง
+  // ชื่อยาว: ชื่อ+ราคา · ชื่อสั้น: ชื่อ+ราคา+จังหวัด (ชื่อสั้นทั่วไปที่ไม่รู้จังหวัด อาจเป็นคนละเครื่อง)
+  const key = d => norm(d).length >= 20 ? d.price + "|" + norm(d).slice(0, 32) : d.loc ? `${d.price}|${norm(d)}|${d.loc}` : "id:" + d.id;
   const m = new Map();
   for (const d of xs) { const k = key(d), o = m.get(k); if (!o || d.imgs.length > o.imgs.length) m.set(k, d); }
   return [...m.values()];
