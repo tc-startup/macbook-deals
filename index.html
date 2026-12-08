@@ -516,6 +516,35 @@ html,body{margin:0}
 .zslide img{max-width:100%;max-height:100%;object-fit:contain}
 .zclose{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:40px;height:40px;border-radius:50%;background:oklch(1 0 0/.18);color:#fff;font-size:18px}
 .zcount{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;font-weight:700;font-size:14px}
+.seeall{color:var(--brand);font-weight:700;font-size:13px}
+.lhead{margin-top:6px}
+.lhead .r1{display:flex;align-items:center;gap:10px}
+.back{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
+.lt{font-size:24px;margin:0;line-height:1.1;letter-spacing:-.02em;display:block}
+.lt small{display:block;font-size:12px;font-weight:600;color:var(--ink2);letter-spacing:0;margin-top:2px}
+.sorts{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.sorts::-webkit-scrollbar{display:none}
+.sorts button{flex:none;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600}
+.sorts button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+.lstats{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:8px 0 12px}
+.lstats b{color:var(--ink);font-size:14px}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lcard{border-radius:20px;overflow:hidden;display:flex;flex-direction:column;position:relative;cursor:pointer;container-type:inline-size}
+.lcard .media{aspect-ratio:1}
+.lcard .badges{position:absolute;left:8px;top:8px;display:flex;gap:4px;z-index:2}
+.lcard .heart{width:32px;height:32px;right:8px;top:8px}
+.pcount{position:absolute;right:8px;top:calc(100cqw - 28px);font-size:10.5px;font-weight:700;color:#fff;background:oklch(0 0 0/.45);padding:2px 7px;border-radius:999px;z-index:2}
+.lbd{padding:9px 11px 12px;display:grid;gap:5px;align-content:start}
+.lbd .price{font-size:19px;line-height:1.1}
+.under{font-size:11.5px;font-weight:700;color:var(--brand)}.under.over{color:var(--warn)}
+.lbd .t{font-size:12.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.specs{display:flex;flex-wrap:wrap;gap:4px}
+.sp{font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:7px;background:color-mix(in oklch,var(--ink) 7%,transparent);white-space:nowrap}
+.sp.good{background:color-mix(in oklch,var(--brand) 16%,transparent);color:var(--brand)}
+.sp.meh{background:color-mix(in oklch,var(--warn) 16%,transparent);color:var(--warn)}
+.lmeta{font-size:11px;color:var(--ink2);display:flex;gap:6px;flex-wrap:wrap}
+.lbd .warn{font-size:11px}
+@media (min-width:640px){.lgrid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -550,7 +579,7 @@ html,body{margin:0}
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet glass" id="sheet" role="dialog" aria-modal="true" aria-label="รายละเอียดดีล"></section>
 <div class="cta" id="cta"><a href="#" id="ctaA" target="_blank" rel="noopener">เปิดประกาศใน Facebook ↗</a></div>
-<script src="app.js?v=9d21879a"></script>
+<script src="app.js?v=2eddfd81"></script>
 <script src="mascot.js?v=2b7e9998"></script>
 </body>
 </html>

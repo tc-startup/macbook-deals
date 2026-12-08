@@ -36,7 +36,32 @@ function normalize(it) {
   };
 }
 
-const st = { f: "all", tab: "deals" };
+const st = { f: "all", tab: "deals", view: "home", sort: "cheap" };
+function specs(d) {
+  const t = (d.title + "\n" + (d.desc || "")).replace(/\n/g, " ");
+  const out = [];
+  const ram = t.match(/(?:ram|แรม)\s*[:\[]?\s*(8|16|24)\s*\]?\s*(?:gb)?|(?<![\d.])(8|16|24)\s*(?:gb)?\s*\/\s*(?:256|512|1\s?tb)|(?<![\d.])(8|16|24)\s*gb(?!\s*(?:\/|ssd))/i);
+  const ssd = t.match(/(?<![\d.])(?:8|16|24)\s*(?:gb)?\s*\/\s*(256|512|1\s?tb)|(256|512)\s*\]?\s*(?:gb)?\s*ssd/i) || t.match(/(?:ssd|storage)[^\d]{0,12}(256|512)/i) || t.match(/(?<![\d.\/])(256|512)(?:\s*gb)?(?![\d%])/i);
+  if (ram) out.push(["", `RAM ${ram[1] || ram[2] || ram[3]}GB`]);
+  if (ssd) { const v = (ssd[1] || ssd[2]).replace(/\s/g, "").toUpperCase(); out.push(["", /TB/.test(v) ? v : v + "GB"]); }
+  const bat = t.match(/(?:แบต(?:เตอรี่)?|battery(?:\s*health)?|สุขภาพแบต(?:เตอรี่)?|maximum capacity)\D{0,12}(\d{2,3})\s*%/i) || t.match(/(?<!\d)(\d{2,3})\s*%\s*แบต/i);
+  if (bat && +bat[1] <= 100) { const v = +bat[1]; out.push([v >= 90 ? "good" : v >= 80 ? "" : "meh", `แบต ${v}%`]); }
+  const cyc = t.match(/(?:รอบ(?:ชาร์จ|ชาร์ท)?|cycle(?:\s*count)?)\D{0,6}(\d{1,4})/i);
+  if (cyc && +cyc[1] < 3000) out.push([+cyc[1] <= 300 ? "good" : "", `รอบชาร์จ ${cyc[1]}`]);
+  if (/ครบกล่อง|full\s?box|ยกกล่อง/i.test(t)) out.push(["good", "ครบกล่อง"]);
+  if (/ประกัน(ศูนย์)?\s*(เหลือ|ถึง)/i.test(t)) out.push(["good", "มีประกัน"]);
+  const color = t.match(/space\s?gr[ae]y|silver|gold|midnight|starlight|สีเงิน|สีทอง|สีดำ|สีเทา/i); if (color) out.push(["", color[0].replace(/^สี/, "")]);
+  if (/like new|เหมือนใหม่|สภาพ\s*9[5-9]/i.test(t)) out.push(["good", "สภาพเหมือนใหม่"]);
+  return out;
+}
+const batt = d => { const s = specs(d).find(x => x[1].startsWith("แบต")); return s ? +s[1].match(/\d+/)[0] : 0; };
+// ผู้ขายลงซ้ำทั้งในกลุ่มและ Marketplace → รวมเหลือใบที่มีรูปมากกว่า
+function dedupe(xs) {
+  const key = d => d.price + "|" + d.title.toLowerCase().replace(/[^a-z0-9ก-๙]/g, "").slice(0, 24);
+  const m = new Map();
+  for (const d of xs) { const k = key(d), o = m.get(k); if (!o || d.imgs.length > o.imgs.length) m.set(k, d); }
+  return [...m.values()];
+}
 const NOLOC = "ไม่ระบุพื้นที่";
 let provs = null; // null = ทุกจังหวัด (ค่าเริ่มต้น — จอม: เอาทั่วประเทศ)
 try { const v = JSON.parse(localStorage.getItem("mbd-provs2") || "null"); if (Array.isArray(v) && v.length) provs = new Set(v); } catch (e) {}
@@ -67,7 +92,7 @@ function spark(v, w = 300, h = 64) {
 
 function viewToday(xs) {
   const b = xs.filter(clean).sort((a, c) => a.price - c.price)[0] || xs[0];
-  const shelf = (title, arr, f) => arr.length ? `<div class="shelf-h"><h3>${title}</h3>${st.tab === "deals" ? `<span data-f="${f}" style="cursor:pointer">ดูทั้งหมด</span>` : ""}</div><div class="shelf">${arr.map((d, i) => `<article class="sc glass pressable enter shine ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}<div class="cap">${price(d)}<div class="t">${esc(d.title)}</div></div></article>`).join("")}</div>` : "";
+  const shelf = (title, arr, f) => arr.length ? `<div class="shelf-h"><h3>${title}</h3><button class="seeall" data-f="${f}" data-list="1">ดูทั้งหมด ›</button></div><div class="shelf">${arr.map((d, i) => `<article class="sc glass pressable enter shine ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}<div class="cap">${price(d)}<div class="t">${esc(d.title)}</div></div></article>`).join("")}</div>` : "";
   const hero = b ? `<article class="story-card pressable enter shine" data-open="${esc(b.id)}">${media(b)}<div class="ttl"><small>${st.tab === "saved" ? "ที่ชอบ" : "ดีลแห่งวัน"}</small><h3>${b.chip} ที่ถูกที่สุด<br>${st.tab === "saved" ? "ในที่ชอบ" : (() => { const pl = provs ? [...provs].filter(x => x !== NOLOC) : []; return pl.length === 1 ? `ใน${pl[0]}ตอนนี้` : "ตอนนี้"; })()}</h3></div>
     <div class="bot glass"><div>${price(b)}<div style="font-size:12px;color:var(--ink2)">${BUDGET[b.chip] >= b.price ? `ต่ำกว่างบ ${baht(BUDGET[b.chip] - b.price)} บาท` : "เกินงบนิดหน่อย"} · ${esc(b.loc || NOLOC)}</div></div><span class="go">ดู</span></div></article>` : "";
   const many = st.f === "all" && st.tab === "deals";
@@ -76,6 +101,22 @@ function viewToday(xs) {
     ${shelf(many ? "ทั้งหมด" : `${xs.length} รายการ`, xs, "all")}`;
 }
 
+const SORTS = [["cheap", "ถูกสุด"], ["new", "ใหม่สุด"], ["batt", "แบตดีสุด"], ["under", "คุ้มสุด"]];
+const SORTF = { cheap: (a, b) => a.price - b.price, new: (a, b) => b.first - a.first, batt: (a, b) => batt(b) - batt(a), under: (a, b) => (BUDGET[b.chip] - b.price) - (BUDGET[a.chip] - a.price) };
+const under = d => { const g = BUDGET[d.chip] - d.price; return g >= 0 ? `<span class="under">ต่ำกว่างบ ${baht(g)}</span>` : `<span class="under over">เกินงบ ${baht(-g)}</span>`; };
+const specHtml = d => { const s = specs(d); return s.length ? `<div class="specs">${s.map(([k, v]) => `<span class="sp ${k}">${esc(v)}</span>`).join("")}</div>` : ""; };
+function viewList(xs) {
+  xs = [...xs].sort(SORTF[st.sort]);
+  const label = st.tab === "saved" ? "ที่ชอบ" : (FL.find(x => x[0] === st.f) || FL[0])[1];
+  const prices = xs.map(d => d.price).sort((a, b) => a - b), med = prices[Math.floor(prices.length / 2)];
+  const pl = provs ? [...provs] : [];
+  return `<div class="lhead"><div class="r1"><button class="back glass" data-home aria-label="กลับหน้าหลัก">‹</button><h2 class="lt">${label === "ทั้งหมด" ? "ดีลทั้งหมด" : label}<small>${!provs ? "ทุกจังหวัด" : pl.length === 1 ? pl[0] : pl.length + " จังหวัด"} · ${xs.length} รายการ</small></h2></div>
+    <div class="sorts">${SORTS.map(([k, t]) => `<button class="glass" data-sort="${k}" aria-pressed="${st.sort === k}">${t}</button>`).join("")}</div>
+    <div class="lstats"><span><b>${xs.length}</b> ดีล</span><span>ถูกสุด <b>${baht(prices[0])}</b></span><span>ราคากลาง <b>${baht(med)}</b></span><span>ใหม่วันนี้ <b>${xs.filter(d => d.isNew).length}</b></span></div></div>
+    <div class="lgrid">${xs.map((d, i) => `<article class="lcard glass pressable enter ${d.out ? "out" : ""}" style="--i:${i}" data-open="${esc(d.id)}">${media(d)}${badges(d)}${heart(d)}${d.imgs.length > 1 ? `<span class="pcount">📷 ${d.imgs.length}</span>` : ""}
+      <div class="lbd"><span class="price">${baht(d.price)} ฿${dropped(d) ? `<s>${baht(d.hist[0])}</s>` : ""}</span>${under(d)}<div class="t">${esc(d.title)}</div>${specHtml(d)}
+      <div class="lmeta"><span>📍 ${esc(d.loc || NOLOC)}</span><span>${ago(d.first)}</span></div>${warn(d)}</div></article>`).join("")}</div>`;
+}
 function chips() {
   const pl = provs ? [...provs] : [], label = !provs ? "ทุกจังหวัด" : pl.length === 1 ? pl[0] : `${pl.length} จังหวัด`;
   $("chips").innerHTML = FL.map(([v, t]) => `<button class="chip glass" data-f="${v}" aria-pressed="${st.tab === "deals" && st.f === v}">${t}<small>${base().filter(d => match(d, v)).length}</small></button>`).join("");
@@ -83,7 +124,9 @@ function chips() {
 }
 function view() {
   const xs = items();
-  $("view").innerHTML = xs.length ? viewToday(xs) : `<div class="empty">${st.tab === "saved" ? "ยังไม่มีดีลที่กด ♡ ไว้<br>เปิดดีลแล้วแตะ ♡ เพื่อเก็บ" : D.length ? (base().length ? "ยังไม่มีดีลในหมวดนี้" : "ยังไม่มีดีลในจังหวัดที่เลือก<br>แตะ 📍 เพื่อเลือกจังหวัดเพิ่ม") : "ยังไม่เจอดีลที่ตรงเงื่อนไข<br>ตัวหาจะเฝ้าต่อทุกชั่วโมง"}</div>`;
+  const listMode = st.view === "list";
+  document.body.classList.toggle("listmode", listMode);
+  $("view").innerHTML = xs.length ? (listMode ? viewList(xs) : viewToday(xs)) : `<div class="empty">${st.tab === "saved" ? "ยังไม่มีดีลที่กด ♡ ไว้<br>เปิดดีลแล้วแตะ ♡ เพื่อเก็บ" : D.length ? (base().length ? "ยังไม่มีดีลในหมวดนี้" : "ยังไม่มีดีลในจังหวัดที่เลือก<br>แตะ 📍 เพื่อเลือกจังหวัดเพิ่ม") : "ยังไม่เจอดีลที่ตรงเงื่อนไข<br>ตัวหาจะเฝ้าต่อทุกชั่วโมง"}</div>`;
 }
 const vt = fn => (document.startViewTransition && !RM) ? document.startViewTransition(fn) : fn();
 function pills() { const on = document.querySelector('.tab[aria-selected="true"]'), p = $("ind"); if (on && p) { p.style.left = on.offsetLeft + "px"; p.style.width = on.offsetWidth + "px"; } }
@@ -146,12 +189,14 @@ document.addEventListener("click", e => {
   const zb = e.target.closest("[data-zoom]"); if (zb && current) { zoom(current, +zb.dataset.zoom); return; }
   if (e.target.closest("[data-more]")) { const t = $("dtext"); t.classList.toggle("open"); e.target.closest("[data-more]").textContent = t.classList.contains("open") ? "ย่อ" : "อ่านเพิ่ม"; return; }
   if (e.target.closest("[data-prov]")) { openProv(); return; }
+  if (e.target.closest("[data-home]")) { st.view = "home"; st.f = "all"; chips(); vt(view); scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); return; }
+  const so = e.target.closest("[data-sort]"); if (so) { st.sort = so.dataset.sort; vt(view); return; }
   if (e.target.closest("[data-pall]")) { document.querySelectorAll("[data-p]").forEach(i => i.checked = true); applyProv(); return; }
   if (e.target.closest("[data-pnone]")) { document.querySelectorAll("[data-p]").forEach(i => i.checked = false); applyProv(); return; }
   const f = e.target.closest("[data-f]");
-  if (f) { st.f = f.dataset.f; if (st.tab !== "deals") { st.tab = "deals"; document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === "deals")); pills(); } chips(); vt(view); document.querySelector(`.chip[data-f="${st.f}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: RM ? "auto" : "smooth" }); return; }
+  if (f) { st.f = f.dataset.f; st.view = (f.dataset.f === "all" && !f.dataset.list) ? "home" : "list"; if (st.tab !== "deals") { st.tab = "deals"; document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === "deals")); pills(); } chips(); vt(view); document.querySelector(`.chip[data-f="${st.f}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: RM ? "auto" : "smooth" }); return; }
   const t = e.target.closest("[data-tab]");
-  if (t) { st.tab = t.dataset.tab; document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b === t)); pills(); chips(); vt(view); scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); return; }
+  if (t) { st.tab = t.dataset.tab; st.view = st.tab === "saved" ? "list" : "home"; st.f = "all"; document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b === t)); pills(); chips(); vt(view); scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); return; }
   const o = e.target.closest("[data-open]");
   if (o) { open(o.dataset.open); return; }
   if (e.target.id === "scrim") close();
@@ -195,7 +240,7 @@ async function load() {
     const data = await r.json();
     NOW = Date.now();
     STATUS = data.status || {};
-    D = (data.items || []).map(normalize);
+    D = dedupe((data.items || []).map(normalize));
     chips(); save(); view(); renderStatus(); requestAnimationFrame(pills);
     window.mascotHello && mascotHello();
   } catch (e) {
